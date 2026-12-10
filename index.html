@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clima | Previsão do tempo em tempo real</title>
+    <meta name="description" content="Consulte o clima de qualquer cidade do mundo com um globo interativo e efeitos visuais de chuva, sol, neve e vento.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="default" data-periodo="dia">
+    <main class="app">
+        <header class="topo">
+            <div class="marca">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .9-9.92A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18H7Z"/></svg>
+                <span>Clima</span>
+            </div>
+
+            <form class="busca" role="search">
+                <label class="sr-only" for="searchInput">Buscar cidade</label>
+                <svg class="busca-icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="searchInput" placeholder="Buscar cidade..." autocomplete="off" maxlength="100">
+                <button type="submit" class="btn-buscar">
+                    <span class="btn-texto">Buscar</span>
+                    <span class="spinner" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="btn-local" id="geoBtn" title="Usar minha localização" aria-label="Usar minha localização">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                </button>
+            </form>
+        </header>
+
+        <section class="hero">
+            <div class="stage" id="stage">
+                <canvas id="globe" aria-label="Globo mostrando a localização da cidade" role="img"></canvas>
+                <canvas id="fx" aria-hidden="true"></canvas>
+                <p class="dica">Arraste para girar o planeta</p>
+            </div>
+
+            <div class="painel">
+                <article class="card vazio" id="vazio">
+                    <h1>Como está o tempo<br>pelo mundo?</h1>
+                    <p>Busque uma cidade ou use sua localização. O planeta gira até lá e mostra o clima de agora: sol, chuva, neve, vento e muito mais.</p>
+                    <div class="sugestoes">
+                        <button type="button" data-cidade="São Paulo">São Paulo</button>
+                        <button type="button" data-cidade="Londres">Londres</button>
+                        <button type="button" data-cidade="Tóquio">Tóquio</button>
+                        <button type="button" data-cidade="Nova York">Nova York</button>
+                        <button type="button" data-cidade="Reykjavik">Reykjavik</button>
+                    </div>
+                </article>
+
+                <article class="card resultado" id="resultado" hidden aria-live="polite">
+                    <div class="card-topo">
+                        <div>
+                            <h2 class="cidade" id="cidade">--</h2>
+                            <p class="data-local" id="dataLocal">--</p>
+                        </div>
+                        <div class="unidades" role="group" aria-label="Unidade de temperatura">
+                            <button type="button" data-unit="C">°C</button>
+                            <button type="button" data-unit="F">°F</button>
+                        </div>
+                    </div>
+
+                    <div class="tempo-local">
+                        <span class="periodo" id="periodo">
+                            <svg id="periodoIcone" viewBox="0 0 24 24" aria-hidden="true"></svg>
+                            <span id="periodoTexto">--</span>
+                        </span>
+                        <span class="relogio">
+                            <span class="relogio-rotulo">Agora lá</span>
+                            <strong id="relogio">--:--</strong>
+                        </span>
+                    </div>
+
+                    <div class="principal">
+                        <img id="icone" src="" alt="" width="100" height="100">
+                        <div>
+                            <div class="temp" id="temp">--°</div>
+                            <p class="descricao" id="descricao">--</p>
+                        </div>
+                    </div>
+
+                    <p class="faixa" id="faixa">--</p>
+
+                    <div class="detalhes">
+                        <div class="item">
+                            <span class="item-titulo">Umidade</span>
+                            <strong id="umidade">--</strong>
+                            <div class="barra"><span id="umidadeBarra"></span></div>
+                        </div>
+                        <div class="item">
+                            <span class="item-titulo">Vento</span>
+                            <strong id="vento">--</strong>
+                            <span class="vento-dir">
+                                <svg id="ventoSeta" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 6 19l6-4 6 4-6-16Z"/></svg>
+                                <span id="ventoDir">--</span>
+                            </span>
+                        </div>
+                        <div class="item">
+                            <span class="item-titulo">Nuvens</span>
+                            <strong id="nuvens">--</strong>
+                            <div class="barra"><span id="nuvensBarra"></span></div>
+                        </div>
+                        <div class="item">
+                            <span class="item-titulo">Visibilidade</span>
+                            <strong id="visibilidade">--</strong>
+                        </div>
+                        <div class="item">
+                            <span class="item-titulo">Pressão</span>
+                            <strong id="pressao">--</strong>
+                        </div>
+                        <div class="item">
+                            <span class="item-titulo">Sol</span>
+                            <strong class="sol"><span id="nascer">--</span> <small>nascer</small></strong>
+                            <strong class="sol"><span id="por">--</span> <small>pôr</small></strong>
+                        </div>
+                    </div>
+                </article>
+
+                <p class="aviso" id="aviso" role="status"></p>
+            </div>
+        </section>
+
+        <footer class="rodape">
+            Dados: <a href="https://openweathermap.org" target="_blank" rel="noopener">OpenWeather</a>
+            · Desenvolvido por <a href="https://anabellypassos.com.br" target="_blank" rel="noopener">Anabelly Passos</a>
+        </footer>
+    </main>
+
+    <!-- Bibliotecas do globo (d3-geo + mapa dos continentes) -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+
+    <!-- Chave local para desenvolvimento (não vai para o GitHub). Em produção este arquivo não existe. -->
+    <script src="js/config.js"></script>
+
+    <script src="js/api.js"></script>
+    <script src="js/globe.js"></script>
+    <script src="js/effects.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,605 @@
+/* ===================== Base ===================== */
+
+/* Registrar as cores do céu permite animar a troca de gradiente do fundo */
+@property --ceu-1 { syntax: '<color>'; inherits: true; initial-value: #0b1026; }
+@property --ceu-2 { syntax: '<color>'; inherits: true; initial-value: #16204a; }
+@property --ceu-3 { syntax: '<color>'; inherits: true; initial-value: #24346b; }
+
+:root {
+    --texto: #f8fafc;
+    --texto-suave: rgba(248, 250, 252, 0.72);
+    --vidro: rgba(15, 23, 42, 0.28);
+    --vidro-claro: rgba(255, 255, 255, 0.08);
+    --vidro-borda: rgba(255, 255, 255, 0.18);
+    --destaque: #7dd3fc;
+    --erro: #fecaca;
+    --raio: 22px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Fundo: um céu em gradiente, como nos apps de previsão do tempo */
+body {
+    --ceu-1: #0b1026;
+    --ceu-2: #16204a;
+    --ceu-3: #24346b;
+    min-height: 100vh;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--texto);
+    background: linear-gradient(180deg, var(--ceu-1) 0%, var(--ceu-2) 55%, var(--ceu-3) 100%);
+    background-color: var(--ceu-1);
+    transition: --ceu-1 1.4s ease, --ceu-2 1.4s ease, --ceu-3 1.4s ease;
+}
+
+/* Estrelas (aparecem à noite com céu limpo ou poucas nuvens) */
+body::before,
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+}
+
+body::before {
+    background-image:
+        radial-gradient(1.2px 1.2px at 8% 12%, #fff, transparent),
+        radial-gradient(1px 1px at 22% 38%, #fff, transparent),
+        radial-gradient(1.4px 1.4px at 35% 8%, #fff, transparent),
+        radial-gradient(1px 1px at 48% 26%, #fff, transparent),
+        radial-gradient(1.2px 1.2px at 63% 14%, #fff, transparent),
+        radial-gradient(1px 1px at 77% 33%, #fff, transparent),
+        radial-gradient(1.4px 1.4px at 90% 9%, #fff, transparent),
+        radial-gradient(1px 1px at 14% 62%, #fff, transparent),
+        radial-gradient(1px 1px at 56% 52%, #fff, transparent),
+        radial-gradient(1.2px 1.2px at 84% 58%, #fff, transparent),
+        radial-gradient(1px 1px at 30% 80%, #fff, transparent),
+        radial-gradient(1px 1px at 70% 85%, #fff, transparent);
+    background-size: 420px 420px;
+}
+
+/* Brilho do sol/lua no alto da tela */
+body::after {
+    background: radial-gradient(ellipse 60% 45% at 85% -5%, var(--brilho, rgba(255, 236, 170, 0.55)), transparent 70%);
+}
+
+body[data-periodo="noite"]:is([data-theme="clear"], [data-theme="clouds"], [data-theme="default"])::before { opacity: 0.9; }
+body[data-theme="clear"]::after,
+body[data-theme="clouds"]:not([data-periodo="noite"])::after { opacity: 1; }
+body[data-periodo="noite"] { --brilho: rgba(190, 205, 255, 0.18); }
+body[data-periodo="amanhecer"],
+body[data-periodo="entardecer"] { --brilho: rgba(255, 190, 120, 0.6); }
+
+/* ----- Cores do céu por clima e período ----- */
+body[data-theme="default"]                               { --ceu-1: #0b1026; --ceu-2: #16204a; --ceu-3: #24346b; }
+
+body[data-theme="clear"]                                 { --ceu-1: #1766c9; --ceu-2: #3f97e6; --ceu-3: #8fcaf5; --destaque: #fff1a8; }
+body[data-theme="clear"][data-periodo="amanhecer"]       { --ceu-1: #34468f; --ceu-2: #c9809a; --ceu-3: #fbc99b; --destaque: #ffe1b0; }
+body[data-theme="clear"][data-periodo="entardecer"]      { --ceu-1: #1f2a6e; --ceu-2: #c25a78; --ceu-3: #f6a46b; --destaque: #ffd59e; }
+body[data-theme="clear"][data-periodo="noite"]           { --ceu-1: #030617; --ceu-2: #0b1638; --ceu-3: #1b2d5e; --destaque: #c7d2fe; }
+
+body[data-theme="clouds"]                                { --ceu-1: #3f5574; --ceu-2: #6e86a6; --ceu-3: #a3b5cb; --destaque: #f1f5f9; }
+body[data-theme="clouds"]:is([data-periodo="amanhecer"], [data-periodo="entardecer"])
+                                                         { --ceu-1: #34405f; --ceu-2: #7d7591; --ceu-3: #c49f94; --destaque: #fde2c8; }
+body[data-theme="clouds"][data-periodo="noite"]          { --ceu-1: #090e1c; --ceu-2: #1a2440; --ceu-3: #2e3b5c; --destaque: #cbd5e1; }
+
+body:is([data-theme="rain"], [data-theme="drizzle"])     { --ceu-1: #1f2b3e; --ceu-2: #3b4a62; --ceu-3: #5f6f88; --destaque: #a5cdfc; }
+body:is([data-theme="rain"], [data-theme="drizzle"])[data-periodo="noite"]
+                                                         { --ceu-1: #060a14; --ceu-2: #121b2e; --ceu-3: #222e46; }
+
+body[data-theme="storm"]                                 { --ceu-1: #11121f; --ceu-2: #272a47; --ceu-3: #424669; --destaque: #fde047; }
+body[data-theme="storm"][data-periodo="noite"]           { --ceu-1: #04040a; --ceu-2: #0f101e; --ceu-3: #1c1e37; }
+
+body[data-theme="snow"]                                  { --ceu-1: #5d7190; --ceu-2: #91a5c0; --ceu-3: #cfdaea; --destaque: #ffffff; }
+body[data-theme="snow"][data-periodo="noite"]            { --ceu-1: #141c2c; --ceu-2: #2c3a55; --ceu-3: #4b5c7e; }
+
+body[data-theme="fog"]                                   { --ceu-1: #5a636f; --ceu-2: #8a939e; --ceu-3: #bcc3cb; --destaque: #f3f4f6; }
+body[data-theme="fog"][data-periodo="noite"]             { --ceu-1: #15181e; --ceu-2: #2a2f38; --ceu-3: #424955; }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid var(--destaque);
+    outline-offset: 2px;
+}
+
+.app {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 16px 32px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===================== Topo e busca ===================== */
+.topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.marca svg {
+    width: 30px;
+    height: 30px;
+    fill: var(--destaque);
+    transition: fill 0.6s;
+}
+
+.busca {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    max-width: 480px;
+    min-width: 0;
+}
+
+.busca-icone {
+    position: absolute;
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--texto-suave);
+    stroke-width: 2;
+    stroke-linecap: round;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.busca input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0 14px 0 42px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--texto);
+    background: var(--vidro);
+    border: 1px solid var(--vidro-borda);
+    border-radius: 14px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.busca input::placeholder { color: var(--texto-suave); }
+.busca input:focus { border-color: var(--destaque); background: rgba(255, 255, 255, 0.12); }
+
+.btn-buscar,
+.btn-local {
+    height: 46px;
+    border: 0;
+    border-radius: 14px;
+    font-weight: 700;
+    transition: transform 0.15s, background 0.2s, opacity 0.2s;
+}
+
+.btn-buscar {
+    position: relative;
+    padding: 0 20px;
+    background: var(--texto);
+    color: #0b1026;
+}
+
+.btn-buscar:hover { transform: translateY(-1px); }
+.btn-buscar:disabled { opacity: 0.75; cursor: wait; transform: none; }
+
+.btn-local {
+    width: 46px;
+    display: grid;
+    place-items: center;
+    background: var(--vidro);
+    border: 1px solid var(--vidro-borda);
+}
+
+.btn-local:hover { background: rgba(255, 255, 255, 0.16); }
+
+.btn-local svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+.spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(11, 16, 38, 0.25);
+    border-top-color: #0b1026;
+    border-radius: 50%;
+    opacity: 0;
+    animation: girar 0.8s linear infinite;
+}
+
+.carregando .btn-texto { opacity: 0; }
+.carregando .spinner { opacity: 1; }
+
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* ===================== Hero: planeta + painel ===================== */
+.hero {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: center;
+    padding: 24px 0;
+}
+
+.stage {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 1;
+    margin: 0 auto;
+}
+
+.stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#globe {
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+#globe:active { cursor: grabbing; }
+
+#fx { pointer-events: none; }
+
+.dica {
+    position: absolute;
+    bottom: 2%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--texto-suave);
+}
+
+.stage.sem-globo .dica { display: none; }
+
+/* ===================== Cards ===================== */
+.card {
+    background: var(--vidro);
+    border: 1px solid var(--vidro-borda);
+    border-radius: var(--raio);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    animation: entrar 0.5s ease both;
+}
+
+.card[hidden] { display: none; }
+
+@keyframes entrar {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+}
+
+.vazio h1 {
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 14px;
+}
+
+.vazio p {
+    color: var(--texto-suave);
+    line-height: 1.6;
+}
+
+.sugestoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+}
+
+.sugestoes button {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--vidro-borda);
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.sugestoes button:hover { background: rgba(255, 255, 255, 0.16); }
+
+.card-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.cidade {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.data-local {
+    color: var(--texto-suave);
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+/* Selo de dia/noite + relógio da cidade */
+.tempo-local {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 10px 12px 10px 10px;
+    border-radius: 16px;
+    background: var(--vidro-claro);
+}
+
+.periodo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0b1026;
+    background: #fde68a;
+}
+
+.periodo svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.periodo[data-periodo="noite"] { background: #c7d2fe; }
+.periodo[data-periodo="noite"] svg { fill: currentColor; stroke: none; }
+.periodo[data-periodo="amanhecer"] { background: #fecdd3; }
+.periodo[data-periodo="entardecer"] { background: #fdba74; }
+
+.relogio {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.1;
+}
+
+.relogio-rotulo {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--texto-suave);
+}
+
+.relogio strong {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.unidades {
+    display: flex;
+    flex-shrink: 0;
+    padding: 3px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.unidades button {
+    border: 0;
+    background: none;
+    padding: 6px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--texto-suave);
+}
+
+.unidades button.ativo {
+    background: var(--texto);
+    color: #0b1026;
+}
+
+.principal {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 6px -12px;
+}
+
+.principal img {
+    width: 100px;
+    height: 100px;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.25));
+}
+
+.temp {
+    font-size: clamp(56px, 8vw, 76px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
+.descricao {
+    font-size: 17px;
+    font-weight: 600;
+    text-transform: capitalize;
+    color: var(--destaque);
+    margin-top: 6px;
+}
+
+.faixa {
+    color: var(--texto-suave);
+    font-size: 14px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--vidro-borda);
+}
+
+.detalhes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    min-width: 0;
+}
+
+.item-titulo {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--texto-suave);
+}
+
+.item strong {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.item strong.sol { font-size: 15px; }
+.item small { font-weight: 500; color: var(--texto-suave); font-size: 12px; }
+
+.barra {
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.barra span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: var(--destaque);
+    transition: width 0.8s ease;
+}
+
+.vento-dir {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
+.vento-dir svg {
+    width: 16px;
+    height: 16px;
+    fill: var(--destaque);
+    transition: transform 0.8s ease;
+}
+
+.aviso {
+    min-height: 24px;
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--texto-suave);
+    text-align: center;
+}
+
+.aviso.erro { color: var(--erro); }
+
+/* ===================== Rodapé ===================== */
+.rodape {
+    text-align: center;
+    font-size: 13px;
+    color: var(--texto-suave);
+    padding-top: 12px;
+}
+
+.rodape a { color: var(--texto); text-decoration: none; font-weight: 600; }
+.rodape a:hover { text-decoration: underline; }
+
+/* ===================== Responsivo ===================== */
+@media (max-width: 860px) {
+    .hero {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding-top: 8px;
+    }
+
+    .stage { max-width: 440px; }
+}
+
+@media (max-width: 520px) {
+    .topo { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+    .busca { max-width: none; }
+    .btn-buscar { padding: 0 14px; }
+    .card { padding: 20px; }
+    .detalhes { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Textos soltos sobre o céu ganham sombra para ler bem em fundos claros */
+.marca,
+.dica,
+.aviso,
+.rodape {
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
